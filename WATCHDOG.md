@@ -7,7 +7,7 @@ Reviewer d'un portfolio Next.js 16 en une page, public, servi depuis une image D
 - **Erreur de type masquée.** `ignoreBuildErrors: true` dans `next.config.ts` : un build vert ne prouve rien sur les types. Seul `bun run lint` compte.
 - **Image Docker.** Le conteneur démarre en root, `docker-entrypoint.sh` remappe `nextjs` sur `PUID`/`PGID`, fait `chown` de `/app/.next` puis `su-exec`. Un `USER` ajouté au `Dockerfile`, un travail root placé après le `su-exec`, ou un fichier écrit à l'exécution hors de `/app/.next` est un blocker.
 - **Healthcheck.** `HEALTHCHECK` appelle `/api/health` avec `wget` : la route doit rester `force-dynamic`, sans dépendance, et répondre 200.
-- **Release automatique.** `update-deps.yml` pousse sur `main`, tagge et publie sans humain. Un changement qui fait passer lint et build à tort (étape retirée, `continue-on-error` élargi, fichier ajouté au `git add`) publie une release cassée.
+- **PR de dépendances non testées.** Aucun workflow ne tourne sur les PR Renovate et Dependabot : une PR mergée sans `bun run lint` et `bun run build` locaux peut casser la release suivante.
 - **Version et tag désaccordés.** `package.json` `version` = tag sans `v`, bumpée dans un commit dédié avant le tag.
 
 ## Concern : données publiées

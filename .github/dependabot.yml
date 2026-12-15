@@ -1,0 +1,11 @@
+# Dependabot ouvre les mises à jour de sécurité de tous les écosystèmes
+# (réglage du dépôt) et les mises à jour de version des GitHub Actions.
+# Renovate (.github/renovate.json) gère toutes les autres mises à jour.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "Config - #PRT-NoId -"
