@@ -23,7 +23,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN bun run build
 
 # Production image, copy all the files and run next
-FROM node:krypton-alpine AS runner
+FROM node:lithium-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
