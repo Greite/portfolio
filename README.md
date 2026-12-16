@@ -9,7 +9,7 @@ Portfolio personnel / CV en ligne accessible sur [gauthierpainteaux.fr](https://
 - **Styling** : Tailwind CSS 4
 - **Linting / Formatting** : [Biome](https://biomejs.dev)
 - **Package manager** : [Bun](https://bun.com)
-- **Runtime** : Node LTS Krypton
+- **Runtime** : Node LTS Lithium
 
 ## Getting started
 
@@ -52,7 +52,7 @@ docker run -p 3000:3000 portfolio
 docker run -p 3000:3000 -e PUID=99 -e PGID=100 portfolio
 ```
 
-L'image utilise un build multi-stage avec `node:krypton-alpine` et tourne avec un utilisateur non-root.
+L'image utilise un build multi-stage avec `node:lithium-alpine` et tourne avec un utilisateur non-root.
 
 | Variable | Défaut | Description                                                                                        |
 | -------- | ------ | -------------------------------------------------------------------------------------------------- |
