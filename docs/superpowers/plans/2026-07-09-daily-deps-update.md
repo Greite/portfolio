@@ -22,9 +22,11 @@
 ### Task 1: Label `dependencies` + déclencheur `workflow_dispatch` sur `build.yml`
 
 **Files:**
+
 - Modify: `.github/workflows/build.yml:3-6` (bloc `on:`)
 
 **Interfaces:**
+
 - Produces: label GitHub `dependencies` (utilisé par le guard, les PRs d'échec et les issues de majeures de la Task 2) ; `build.yml` déclenchable via `gh workflow run build.yml --ref <tag>`.
 
 - [ ] **Step 1: Créer le label `dependencies` (idempotent)**
@@ -40,6 +42,7 @@ gh label list --search dependencies
 ```
 
 Expected: une ligne `dependencies`.
+
 - [ ] **Step 2: Ajouter `workflow_dispatch` à `build.yml`**
 
 Dans `.github/workflows/build.yml`, remplacer :
@@ -69,6 +72,7 @@ actionlint .github/workflows/build.yml
 ```
 
 Expected: aucune sortie (exit 0).
+
 - [ ] **Step 4: Commit**
 
 ```bash
@@ -81,9 +85,11 @@ git commit -m "Config - #PRT-NoId - Allow manual dispatch of build workflow"
 ### Task 2: Workflow `update-deps.yml`
 
 **Files:**
+
 - Create: `.github/workflows/update-deps.yml`
 
 **Interfaces:**
+
 - Consumes: label `dependencies` et `workflow_dispatch` sur `build.yml` (Task 1).
 - Produces: workflow `update-deps.yml` dispatchable manuellement (utilisé par la recette, Tasks 3–4).
 
@@ -131,6 +137,7 @@ echo "4.8.1" | awk -F. '{printf "%d.%d.%d", $1, $2, $3 + 1}'
 ```
 
 Expected: `4.8.2`.
+
 - [ ] **Step 3: Écrire `.github/workflows/update-deps.yml`**
 
 Contenu complet :
@@ -328,6 +335,7 @@ actionlint .github/workflows/update-deps.yml
 ```
 
 Expected: aucune sortie (exit 0). Corriger toute erreur signalée avant de continuer.
+
 - [ ] **Step 5: Commit et push (avec la Task 1)**
 
 ```bash
@@ -349,9 +357,11 @@ Expected: `Update Dependencies` apparaît dans la liste (en plus de `Build on Ta
 ### Task 3: Recette — chemin nominal complet
 
 **Files:**
+
 - Modify: aucun (recette). Le working tree contient des bumps non commités d'hier (`package.json`, `bun.lock`, `biome.json`) qui seront **volontairement écartés** : la CI va les recréer elle-même, c'est le test réel.
 
 **Interfaces:**
+
 - Consumes: workflow `Update Dependencies` poussé sur `main` (Task 2).
 
 - [ ] **Step 1: Écarter les bumps locaux non commités**
@@ -365,6 +375,7 @@ git status --short
 ```
 
 Expected: working tree propre (hors fichiers non suivis éventuels).
+
 - [ ] **Step 2: Déclencher le workflow et suivre le run**
 
 ```bash
@@ -375,6 +386,7 @@ gh run watch $(gh run list --workflow=update-deps.yml --limit 1 --json databaseI
 ```
 
 Expected: run vert. Le job `guard` passe (pas de PR ouverte), le job `update` détecte des changements, lint + build verts, étape release exécutée.
+
 - [ ] **Step 3: Vérifier les commits, le tag et la release**
 
 ```bash
@@ -384,6 +396,7 @@ gh release view v4.8.2
 ```
 
 Expected: deux commits de `github-actions[bot]` — `Config - #PRT-NoId - Bump dependencies (...)` puis `Config - #PRT-NoId - Bump version to 4.8.2` — le tag `v4.8.2`, et une release dont les notes contiennent uniquement `**Full Changelog**: https://github.com/Greite/portfolio/compare/v4.8.1...v4.8.2`. (Si d'autres versions sont sorties entre-temps, la liste des paquets peut différer de next/biome/@types/node — c'est normal.)
+
 - [ ] **Step 4: Vérifier que le build Docker a été déclenché sur le tag**
 
 ```bash
@@ -391,6 +404,7 @@ gh run list --workflow=build.yml --limit 1 --json displayTitle,headBranch,status
 ```
 
 Expected: un run avec `headBranch: v4.8.2`, `event: workflow_dispatch`, qui se termine en `success` (suivre avec `gh run watch` si besoin). L'image `ghcr.io/greite/portfolio` reçoit les tags `4.8.2`, `4.8`, `4` et `sha-*`.
+
 - [ ] **Step 5: Vérifier l'absence d'issues parasites**
 
 ```bash
@@ -404,9 +418,11 @@ Expected: vide (aucune majeure disponible à ce jour — sinon, vérifier que l'
 ### Task 4: Recette — chemin « aucun changement » et dédoublonnage
 
 **Files:**
+
 - Modify: aucun (recette).
 
 **Interfaces:**
+
 - Consumes: run vert de la Task 3 (les dépendances sont désormais à jour).
 
 - [ ] **Step 1: Relancer le workflow immédiatement**
@@ -418,6 +434,7 @@ gh run watch $(gh run list --workflow=update-deps.yml --limit 1 --json databaseI
 ```
 
 Expected: run vert et rapide. Annotation `Aucune mise à jour disponible.` sur l'étape `Detect changes` ; étapes lint/build/release/PR toutes skippées ; étape majeures exécutée.
+
 - [ ] **Step 2: Vérifier qu'aucun doublon n'a été créé**
 
 ```bash

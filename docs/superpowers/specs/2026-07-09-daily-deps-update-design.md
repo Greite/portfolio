@@ -46,6 +46,7 @@ mises à jour tant que l'échec n'est pas résolu.
 
 Setup identique à `build.yml` : checkout, Node via `.nvmrc`, Bun, cache Bun,
 `bun install --frozen-lockfile`.
+
 1. `bun update` — met à jour minor/patch dans les plages caret
 2. `bun install` — resynchronise les plages embarquées dans `bun.lock`
    (quirk de bun 1.3.14 : `bun update` ne les réécrit pas ; sans ce resync,
@@ -80,6 +81,7 @@ Setup identique à `build.yml` : checkout, Node via `.nvmrc`, Bun, cache Bun,
 ### Détection des majeures
 
 Après le flux principal (que le run soit vert ou sans changement) :
+
 - Parser la sortie de `bun outdated` ; pour chaque paquet dont le major de
   « Latest » dépasse celui de « Current », ouvrir une issue
   `Major update available: <pkg> <current> → <latest>` avec label
