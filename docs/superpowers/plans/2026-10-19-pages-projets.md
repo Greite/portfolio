@@ -36,10 +36,12 @@
 ### Task 1: Module de données et contenu des projets
 
 **Files:**
+
 - Create: `lib/projects.ts`
 - Modify: `components/Projects.tsx:1-49` (supprimer type et tableau, importer)
 
 **Interfaces:**
+
 - Produces:
 
   ```ts
@@ -59,18 +61,22 @@
 - [ ] **Step 1: Récupérer la matière de chaque README**
 
 Run: `gh api repos/Greite/<repo>/readme -H 'Accept: application/vnd.github.raw'` pour `speedtest-monitor`, `ha-ravelli-smart-wifi`, `database-backup`, `unraid-btop`, `unraid-traefik-rolling-update`.
+
 - [ ] **Step 2: Créer `lib/projects.ts`**
 
 Reprendre à l'identique `name`, `description`, `tags`, `repoUrl` et l'ordre actuels de `components/Projects.tsx`. `slug` = dernier segment de `repoUrl`. Pour chaque projet, rédiger à partir du README (ton vitrine, pas copie) : `pitch` (2-3 phrases), `features` (4 à 6 entrées). `codeSample` pour **Database Backup** (extrait `docker-compose` ou sortie de log du README, noms remplacés par des valeurs neutres type `app-db`) ; aucun `screenshots` à ce stade (ajoutés en Task 5). Les autres projets n'ont temporairement ni capture ni `codeSample` : la page de la Task 3 doit le tolérer jusqu'à la Task 5.
 
 `getAdjacentProjects` : index `i` du slug, `previous = projects[(i - 1 + n) % n]`, `next = projects[(i + 1) % n]`.
+
 - [ ] **Step 3: Brancher `components/Projects.tsx`**
 
 `import { projects } from '@root/lib/projects';`, supprimer l'interface et le tableau locaux. Rendu inchangé dans cette tâche.
+
 - [ ] **Step 4: Vérifier**
 
 Run: `bun run lint` → aucune erreur.
 Run: `bun run dev` puis navigateur sur `/#projets` → grille identique à avant (5 cartes + « Tous mes projets »).
+
 - [ ] **Step 5: Commit**
 
 ```bash
@@ -81,9 +87,11 @@ git commit -m "Improve - #PRT-NoId - Move projects data to lib and add showcase 
 ### Task 2: Données GitHub
 
 **Files:**
+
 - Create: `lib/github.ts`
 
 **Interfaces:**
+
 - Produces:
 
   ```ts
@@ -94,6 +102,7 @@ git commit -m "Improve - #PRT-NoId - Move projects data to lib and add showcase 
 - [ ] **Step 1: Implémenter `getRepoStats`**
 
 Extraire `owner/repo` de `repoUrl`. Deux `fetch` en parallèle vers `https://api.github.com/repos/{owner}/{repo}` et `.../releases/latest`, en-têtes `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, option `next: { revalidate: 86400 }`.
+
 - Dépôt : `fetch` qui lève (réseau), `!res.ok` (403 quota, 404, 5xx) ou JSON illisible → `null`. Tout le corps est dans un `try/catch` : la fonction ne lève jamais, donc ni le rendu ni le build ne peuvent échouer à cause de GitHub. Sinon `stars = stargazers_count`, `license = license?.spdx_id` (omis si absent ou `NOASSERTION`), `pushedAt = pushed_at`.
 - Release : `fetch` qui lève ou `!res.ok` (404 compris) → `latestRelease` omis, sans faire échouer l'ensemble.
 
@@ -102,9 +111,11 @@ Extraire `owner/repo` de `repoUrl`. Deux `fetch` en parallèle vers `https://api
 Script jetable (`bun -e`, non commité) appelant `getRepoStats` sur les 5 `repoUrl` : chacun renvoie `stars` numérique, `license` (`MIT`, ou `GPL-2.0` pour traefik-rolling-update), `latestRelease` défini.
 
 Note : hors runtime Next, l'option `next` est ignorée par `fetch`, sans effet sur ce contrôle.
+
 - [ ] **Step 3: Vérifier les cas d'échec (Review Focus 1, 2)**
 
 Même script jetable, `getRepoStats` appelé avec `https://github.com/Greite/speedtest-monitor` sauf mention :
+
 - `globalThis.fetch` remplacé par une fonction qui lève `new TypeError('fetch failed')` → `null`, sans exception ;
 - `globalThis.fetch` remplacé par `async () => new Response('{"message":"API rate limit exceeded"}', { status: 403 })` → `null` ;
 - `globalThis.fetch` répondant 200 avec un JSON de dépôt valide pour `/repos/…` mais levant pour `/releases/latest` → objet sans `latestRelease` ;
@@ -112,6 +123,7 @@ Même script jetable, `getRepoStats` appelé avec `https://github.com/Greite/spe
 - `fetch` réel, `https://github.com/octocat/Hello-World` (sans release) → objet sans `latestRelease`.
 
 Les `fetch` levés ou en 403 empêchent le rendu ou le build seulement si `getRepoStats` lève ; ces cas prouvent qu'elle ne lève pas. Le rendu avec `null` est contrôlé en Task 3, Step 4.
+
 - [ ] **Step 4: Commit**
 
 ```bash
@@ -122,15 +134,18 @@ git commit -m "Improve - #PRT-NoId - Add GitHub repo stats fetcher"
 ### Task 3: Route des pages projet, métadonnées, JSON-LD, sitemap
 
 **Files:**
+
 - Create: `app/projets/[slug]/page.tsx`
 - Modify: `app/sitemap.ts`
 
 **Interfaces:**
+
 - Consumes: `projects`, `getProject`, `getAdjacentProjects` (Task 1) ; `getRepoStats` (Task 2).
 
 - [ ] **Step 1: Lire la doc Next**
 
 `node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-static-params.md`, `generate-metadata.md`, `03-file-conventions/dynamic-routes.md`.
+
 - [ ] **Step 2: Implémenter la page**
 
 - `export const dynamicParams = false;` `generateStaticParams` → `projects.map(({ slug }) => ({ slug }))`.
@@ -143,11 +158,13 @@ git commit -m "Improve - #PRT-NoId - Add GitHub repo stats fetcher"
 - [ ] **Step 3: Étendre `app/sitemap.ts`**
 
 Ajouter ``...projects.map(({ slug }) => ({ url: `https://gauthierpainteaux.fr/projets/${slug}`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.8 }))``.
+
 - [ ] **Step 4: Vérifier**
 
 Run: `bun run lint` → aucune erreur.
 Run: `bun run build` → les 5 routes `/projets/<slug>` listées comme prérendues (●/SSG).
 Avec `bun run dev` :
+
 - `curl -s -o /dev/null -w '%{http_code}' localhost:3000/projets/inconnu` → `404` (Review Focus 3).
 - `curl -s localhost:3000/projets/speedtest-monitor` contient `<link rel="canonical" href="https://gauthierpainteaux.fr/projets/speedtest-monitor"`, `og:type" content="website"`, `twitter:title" content="Speedtest Monitor · Gauthier Painteaux"`, deux blocs `application/ld+json` dont le JSON se parse (`"@type":"SoftwareSourceCode"`, `"@type":"BreadcrumbList"`).
 - `curl -s localhost:3000/sitemap.xml` → 6 `<loc>`.
@@ -164,6 +181,7 @@ git commit -m "Improve - #PRT-NoId - Add project pages with metadata and JSON-LD
 ### Task 4: Accueil, navigation, footer, README
 
 **Files:**
+
 - Modify: `components/Projects.tsx:67-112` (cartes)
 - Modify: `components/Navigation.tsx:10-15` (`href` des liens)
 - Modify: `components/Footer.tsx:30,36,42,48`
@@ -172,19 +190,23 @@ git commit -m "Improve - #PRT-NoId - Add project pages with metadata and JSON-LD
 - [ ] **Step 1: Carte d'accueil**
 
 `<li>` → conteneur `relative` portant les classes de survol actuelles (`group`, translate, bordure, halo) sans être un lien. Titre `h3` contient ``<Link href={`/projets/${slug}`}>`` avec `after:absolute after:inset-0 after:rounded-2xl` et focus visible sur la carte. `LuArrowUpRight` → `LuArrowRight`. Le libellé `Greite/<repo>` devient un `<Link>` externe (`target="_blank"`, `rel="noopener noreferrer"`, `relative z-10`, `aria-label` « <nom> — code sur GitHub (ouvre dans un nouvel onglet) »). Carte « Tous mes projets » inchangée.
+
 - [ ] **Step 2: Ancres**
 
 `Navigation.tsx` : `href: '/#a-propos'` etc. (garder `id` sans `#`). `Footer.tsx` : mêmes `/#…`. La logique « section active » ne trouve aucune section hors accueil et laisse `activeId` à `null` : aucun changement requis, à confirmer au Step 3.
+
 - [ ] **Step 3: Vérifier (Review Focus 4)**
 
 Run: `bun run lint` → aucune erreur.
 Navigateur, `bun run dev` :
+
 - accueil : clic carte → `/projets/<slug>` même onglet ; clic `Greite/<repo>` → GitHub nouvel onglet ; Tab : deux arrêts par carte, anneau visible ; survol identique à avant ;
 - depuis une page projet : liens navigation et footer → section de l'accueil ; aucun lien marqué actif sur la page projet ; sur l'accueil, l'état actif fonctionne toujours au scroll.
 
 - [ ] **Step 4: README**
 
 Ajouter à l'arborescence `app/projets/[slug]/page.tsx  # Pages projet`, `lib/projects.ts  # Données et contenu des projets`, `lib/github.ts  # Stats GitHub (revalidées chaque jour)`, `public/projets/  # Captures des projets`.
+
 - [ ] **Step 5: Commit**
 
 ```bash
@@ -195,26 +217,33 @@ git commit -m "Improve - #PRT-NoId - Link project cards to project pages"
 ### Task 5: Captures (interactive)
 
 **Files:**
+
 - Create: `public/projets/<slug>/*.webp`
 - Modify: `lib/projects.ts` (champs `screenshots`, éventuel `codeSample` de repli)
 
 L'utilisateur fournit les URL en conversation (jamais écrites dans le dépôt ni dans ce plan) et se connecte lui-même dans l'onglet. Cibles : Speedtest Monitor (dashboard), Ravelli Smart Wi-Fi (carte/entités Home Assistant), Unraid btop (tuile dashboard + btop dans le terminal), Unraid Traefik Rolling Update (page du plugin ; si elle n'est pas parlante, `codeSample` de repli validé avec l'utilisateur).
+
 - [ ] **Step 1: Capturer**
 
 Onglet `browser` en viewport 1600×1000, thème clair puis sombre de l'outil quand il en a un (sinon une seule image, `light === dark`). Avant chaque capture, remplacer via `tab.run` dans le DOM toute donnée d'exploitation visible (nom de serveur, IP, domaine, noms de conteneurs/pièces/entités tiers, FAI) par des valeurs neutres.
+
 - [ ] **Step 2: Convertir**
 
 Script jetable (non commité) avec `sharp` : PNG → WebP qualité 80, 1600×1000, vers `public/projets/<slug>/<vue>-light.webp` / `-dark.webp`.
+
 - [ ] **Step 3: Contrôler**
 
 Ouvrir chaque WebP et le relire entièrement : aucune donnée listée dans Global Constraints. Toute image douteuse est montrée à l'utilisateur avant commit.
+
 - [ ] **Step 4: Renseigner `screenshots`**
 
 Ajouter les entrées dans `lib/projects.ts` (`alt` descriptif en français, la vue principale en premier).
+
 - [ ] **Step 5: Vérifier (Review Focus 5)**
 
 Run: `bun run lint` puis `bun run build` → aucune erreur.
 Navigateur : chaque page en clair, sombre et mobile (390 px) ; bascule du thème sur une page projet → une seule version visible, sans rechargement ; galerie présente seulement au-delà d'une capture ; `curl` d'une page avec capture → `twitter:card" content="summary_large_image"` et `og:image` en URL absolue.
+
 - [ ] **Step 6: Commit**
 
 ```bash

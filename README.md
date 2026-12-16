@@ -62,6 +62,7 @@ L'image utilise un build multi-stage avec `node:krypton-alpine` et tourne avec u
 ## CI/CD
 
 Le workflow GitHub Actions (`.github/workflows/build.yml`) se declenche sur les tags `v*.*.*` et :
+
 1. Build le projet
 2. Upload les artefacts
 3. Build et push l'image Docker sur `ghcr.io`
